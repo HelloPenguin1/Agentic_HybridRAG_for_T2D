@@ -47,7 +47,6 @@ class VectorRetriever:
             search_type="similarity_score_threshold",
             search_kwargs={"k": QDRANT_TOPK, "score_threshold": 0.8},
         )
-        # self.compressor = FlashrankRerank(top_n=5)
 
         processed_chunks = _load_processed_chunks()
         bm25_docs = [
@@ -64,9 +63,7 @@ class VectorRetriever:
             retrievers=[self.qdrant_retriever, self.bm25_retriever],
             weights=[0.7, 0.3],
         )
-        # self.compression_retriever = ContextualCompressionRetriever(
-        #     base_compressor=self.compressor, base_retriever=self.ensemble_retriever
-        # )
+  
 
     def vector_retriever_node(self, state):
         """LangGraph node: retrieves documents for the given question via RRF."""

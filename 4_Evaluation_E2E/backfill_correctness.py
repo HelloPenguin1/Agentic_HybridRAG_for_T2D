@@ -26,16 +26,17 @@ CORRECTNESS_RULE_ID = os.getenv(
 
 # Use the EXACT experiment/project names displayed in LangSmith.
 EXPERIMENT_NAMES = [
+    "adaptive_full-a9398a44",
     #"Adaptive_Full_E2E2",
-     "Adaptive_Lite_E2E2",
-     "Always_Both_E2E2",
-     "Always_Both_Full_E2E2",
-     "Graph_Only_E2E2",
-     "Vector_Only_E2E2",
+    #  "Adaptive_Lite_E2E2",
+    #  "Always_Both_E2E2",
+    #  "Always_Both_Full_E2E2",
+    #  "Graph_Only_E2E2",
+    #  "Vector_Only_E2E2",
 ]
 
 # Safety switch: keep True until IDs and configuration are verified.
-DRY_RUN = False
+DRY_RUN = True
 
 
 # ============================================================
