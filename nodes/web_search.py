@@ -1,5 +1,6 @@
-from core.state import GraphState
 from langchain_community.tools.tavily_search import TavilySearchResults
+
+from core.state import GraphState
 
 
 def web_search_node(state: GraphState) -> dict:

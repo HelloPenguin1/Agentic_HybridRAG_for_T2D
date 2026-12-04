@@ -1,5 +1,5 @@
-from config.settings import hallucination_llm
 from config.prompts2 import hallucination_grader_prompt
+from config.settings import hallucination_llm
 
 
 def hallucination_grader(state):

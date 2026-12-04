@@ -1,8 +1,7 @@
 # Define the data structure that flows through the Langgraph workflow
+from typing import Any, Literal
+
 from typing_extensions import TypedDict
-from typing import Optional, Literal, List, Any
-from langchain_core.messages import BaseMessage
-from langgraph.graph.message import add_messages
 
 
 class GraphState(TypedDict):
@@ -11,26 +10,26 @@ class GraphState(TypedDict):
     router_choice: Literal["graph", "vector", "both", "real_time"]
     router_reasoning: str
 
-    web_search_used: Optional[bool]  # True when evidence gate triggered web search
+    web_search_used: bool | None  # True when evidence gate triggered web search
 
-    generated_cypher: Optional[str]
+    generated_cypher: str | None
 
-    vector_result: Optional[str]
+    vector_result: str | None
 
     # for citation, context, and reranking
-    vector_docs: Optional[List[Any]]  # list of LangChain Document objects
-    graph_raw_cntx: Optional[List[dict[str, Any]]]  # raw Neo4j result records
-    web_docs: Optional[List[dict]]  # [{url, title, content}] from Tavily
-    web_result: Optional[str]  # formatted web evidence string for synthesizer
-    
-    evidence: Optional[List[dict]]
+    vector_docs: list[Any] | None  # list of LangChain Document objects
+    graph_raw_cntx: list[dict[str, Any]] | None  # raw Neo4j result records
+    web_docs: list[dict] | None  # [{url, title, content}] from Tavily
+    web_result: str | None  # formatted web evidence string for synthesizer
+
+    evidence: list[dict] | None
 
     final_answer: str
 
-    hallucination_score: Optional[Literal["faithful", "hallucinated"]]
-    audit_feedback: Optional[str]  # Stores diagnostic feedback for the Refiner
+    hallucination_score: Literal["faithful", "hallucinated"] | None
+    audit_feedback: str | None  # Stores diagnostic feedback for the Refiner
 
     # Traceability: structured citation map from Citation Agent
-    citations: Optional[
-        List[dict]
-    ]  # [{"id": "V1", "source_type": "vector", "label": "..."}]
+    citations: (
+        list[dict] | None
+    )  # [{"id": "V1", "source_type": "vector", "label": "..."}]

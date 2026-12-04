@@ -1,13 +1,11 @@
-
+import json
 import os
 import sys
-import json
 import uuid
-import requests
 
+import requests
 from dotenv import load_dotenv
 from langsmith import Client
-
 
 # ============================================================
 # 1. CONFIGURATION
@@ -20,14 +18,12 @@ ENDPOINT = os.getenv(
     "LANGSMITH_ENDPOINT",
 ).rstrip("/")
 
-CORRECTNESS_RULE_ID = os.getenv(
-    "CORRECTNESS_RULE_ID", ""
-).strip()
+CORRECTNESS_RULE_ID = os.getenv("CORRECTNESS_RULE_ID", "").strip()
 
 # Use the EXACT experiment/project names displayed in LangSmith.
 EXPERIMENT_NAMES = [
     "adaptive_full-a9398a44",
-    #"Adaptive_Full_E2E2",
+    # "Adaptive_Full_E2E2",
     #  "Adaptive_Lite_E2E2",
     #  "Always_Both_E2E2",
     #  "Always_Both_Full_E2E2",
@@ -46,15 +42,9 @@ DRY_RUN = True
 if not API_KEY:
     raise ValueError("LANGSMITH_API_KEY is missing from .env")
 
-client = Client(
-    api_key=API_KEY,
-    api_url=ENDPOINT
-)
+client = Client(api_key=API_KEY, api_url=ENDPOINT)
 
-headers = {
-    "x-api-key": API_KEY,
-    "Content-Type": "application/json"
-}
+headers = {"x-api-key": API_KEY, "Content-Type": "application/json"}
 
 # Optional tenant ID, if required by your workspace.
 tenant_id = os.getenv("LANGSMITH_TENANT_ID")
@@ -72,29 +62,22 @@ experiments = []
 dataset_ids = set()
 
 for name in EXPERIMENT_NAMES:
-
     try:
         project = client.read_project(project_name=name)
 
         experiment_id = str(project.id)
         dataset_id = getattr(project, "reference_dataset_id", None)
 
-        dataset_id = (
-            str(dataset_id) if dataset_id else None
-        )
+        dataset_id = str(dataset_id) if dataset_id else None
 
         if not dataset_id:
-            raise ValueError(
-                f"{name} has no linked reference dataset."
-            )
+            raise ValueError(f"{name} has no linked reference dataset.")
 
         dataset_ids.add(dataset_id)
 
-        experiments.append({
-            "name": name,
-            "id": experiment_id,
-            "dataset_id": dataset_id
-        })
+        experiments.append(
+            {"name": name, "id": experiment_id, "dataset_id": dataset_id}
+        )
 
         print(f"[FOUND] {name}")
         print(f"        Experiment ID: {experiment_id}")
@@ -127,17 +110,14 @@ print("Dataset ID:", dataset_id)
 # ============================================================
 
 if not CORRECTNESS_RULE_ID:
-
     print("\nNo CORRECTNESS_RULE_ID supplied.")
     print("Fetching evaluator rules attached to this dataset...\n")
 
     response = requests.get(
         f"{ENDPOINT}/api/v1/runs/rules",
         headers=headers,
-        params={
-            "dataset_id": dataset_id
-        },
-        timeout=60
+        params={"dataset_id": dataset_id},
+        timeout=60,
     )
 
     response.raise_for_status()
@@ -151,10 +131,7 @@ if not CORRECTNESS_RULE_ID:
         "\nFind the rule whose display_name corresponds "
         "to your existing Correctness evaluator."
     )
-    print(
-        "Copy its 'id' field into CORRECTNESS_RULE_ID "
-        "in your .env file."
-    )
+    print("Copy its 'id' field into CORRECTNESS_RULE_ID in your .env file.")
 
     sys.exit(0)
 
@@ -163,9 +140,7 @@ if not CORRECTNESS_RULE_ID:
 try:
     uuid.UUID(CORRECTNESS_RULE_ID)
 except ValueError:
-    raise ValueError(
-        "CORRECTNESS_RULE_ID must be a valid UUID."
-    )
+    raise ValueError("CORRECTNESS_RULE_ID must be a valid UUID.")
 
 
 # ============================================================
@@ -194,7 +169,6 @@ successful = []
 failed = []
 
 for experiment in experiments:
-
     name = experiment["name"]
     experiment_id = experiment["id"]
 
@@ -202,33 +176,24 @@ for experiment in experiments:
     print("Evaluating:", name)
     print("Experiment ID:", experiment_id)
 
-    url = (
-        f"{ENDPOINT}/api/v1/runs/experiments/"
-        f"{experiment_id}/evaluate"
-    )
+    url = f"{ENDPOINT}/api/v1/runs/experiments/{experiment_id}/evaluate"
 
-    payload = {
-        "rule_id": CORRECTNESS_RULE_ID
-    }
+    payload = {"rule_id": CORRECTNESS_RULE_ID}
 
     try:
-
-        response = requests.post(
-            url,
-            headers=headers,
-            json=payload,
-            timeout=300
-        )
+        response = requests.post(url, headers=headers, json=payload, timeout=300)
 
         if not response.ok:
             print("[FAILED]", response.status_code)
             print(response.text)
 
-            failed.append({
-                "experiment": name,
-                "status": response.status_code,
-                "error": response.text
-            })
+            failed.append(
+                {
+                    "experiment": name,
+                    "status": response.status_code,
+                    "error": response.text,
+                }
+            )
 
             continue
 
@@ -243,13 +208,9 @@ for experiment in experiments:
         successful.append(name)
 
     except requests.RequestException as e:
-
         print("[REQUEST ERROR]", str(e))
 
-        failed.append({
-            "experiment": name,
-            "error": str(e)
-        })
+        failed.append({"experiment": name, "error": str(e)})
 
 
 # ============================================================
@@ -272,7 +233,4 @@ print("\nFailed:")
 for item in failed:
     print("  -", item)
 
-print(
-    "\nVerify the correctness feedback in each original "
-    "experiment in LangSmith."
-)
+print("\nVerify the correctness feedback in each original experiment in LangSmith.")

@@ -1,5 +1,5 @@
-from typing_extensions import TypedDict
-from langgraph.graph import StateGraph, START, END
+from langgraph.graph import END, START, StateGraph
+
 from core.state import GraphState
 from nodes.graph_retriever_chain import GraphRetrieverChain
 from nodes.synthesizer import synthesizer
@@ -20,4 +20,3 @@ graph.add_edge("synthesizer", END)
 
 # compile the graph
 workflow = graph.compile()
-

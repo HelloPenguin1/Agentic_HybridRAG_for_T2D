@@ -3,18 +3,18 @@ Minimal FastAPI wrapper for Agentic GraphRAG Workflow.
 Three endpoints: /query, /health, /docs (auto-generated).
 """
 
+import os
+import sys
+from typing import Any
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
-from typing import Optional, List, Dict, Any
-import sys
-import os
 
 # Add parent directory to path to import workflow
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from workflows.final_workflow import workflow
-
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 # MODELS
@@ -42,14 +42,14 @@ class QueryMetadata(BaseModel):
     router_choice: str
     router_reasoning: str
     web_search_used: bool
-    hallucination_score: Optional[str]
-    agents_executed: List[str]
+    hallucination_score: str | None
+    agents_executed: list[str]
 
 
 class QueryResponse(BaseModel):
     question: str
     answer: str
-    citations: List[Citation]
+    citations: list[Citation]
     metadata: QueryMetadata
 
 
@@ -129,9 +129,7 @@ async def query(request: QueryRequest):
         )
 
     except Exception as e:
-        raise HTTPException(
-            status_code=500, detail=f"Workflow execution failed: {str(e)}"
-        )
+        raise HTTPException(status_code=500, detail=f"Workflow execution failed: {e!s}")
 
 
 @app.get("/")
@@ -150,7 +148,7 @@ async def root():
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 
-def _extract_executed_agents(result: Dict[str, Any]) -> List[str]:
+def _extract_executed_agents(result: dict[str, Any]) -> list[str]:
     """Infer which agents were executed based on state."""
     agents = ["router"]  # Always starts with router
 

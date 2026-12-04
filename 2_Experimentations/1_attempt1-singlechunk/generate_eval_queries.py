@@ -17,8 +17,8 @@ import random
 import time
 from pathlib import Path
 
-from groq import Groq
 from dotenv import load_dotenv
+from groq import Groq
 
 # ── Config ────────────────────────────────────────────────────────────────────
 load_dotenv(Path(__file__).parent.parent / ".env")

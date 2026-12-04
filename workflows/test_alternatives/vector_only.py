@@ -1,8 +1,8 @@
-from typing_extensions import TypedDict
-from langgraph.graph import StateGraph, START, END
+from langgraph.graph import END, START, StateGraph
+
 from core.state import GraphState
-from nodes.vector_retriever import VectorRetriever
 from nodes.synthesizer import synthesizer
+from nodes.vector_retriever import VectorRetriever
 
 vector_retriever = VectorRetriever()
 # initialize the graph

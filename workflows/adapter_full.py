@@ -1,16 +1,16 @@
 """Complete adaptive workflow: fallback, hallucination refinement, and citations."""
 
-from langgraph.graph import StateGraph, START, END
-from core.state import GraphState
-from nodes.graph_retriever_chain import GraphRetrieverChain
-from nodes.vector_retriever import VectorRetriever
-from nodes.synthesizer import synthesizer
-from nodes.router import Router, route_decision
-from nodes.fallback_to_vector import fallback_to_vector
-from nodes.hallucinaton_checker import hallucination_grader, hallucination_decision
-from nodes.refiner_node import refiner_node
-from nodes.citation_agent import citation_agent
+from langgraph.graph import END, START, StateGraph
 
+from core.state import GraphState
+from nodes.citation_agent import citation_agent
+from nodes.fallback_to_vector import fallback_to_vector
+from nodes.graph_retriever_chain import GraphRetrieverChain
+from nodes.hallucinaton_checker import hallucination_decision, hallucination_grader
+from nodes.refiner_node import refiner_node
+from nodes.router import Router, route_decision
+from nodes.synthesizer import synthesizer
+from nodes.vector_retriever import VectorRetriever
 
 graph_retriever_chain = GraphRetrieverChain()
 vector_retriever = VectorRetriever()

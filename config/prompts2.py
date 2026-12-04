@@ -5,7 +5,6 @@
 
 from langchain_core.prompts import ChatPromptTemplate, PromptTemplate
 
-
 # ---------------------------------------------------------------------------
 # CYPHER GENERATION PROMPT - DrugBank Schema
 # ---------------------------------------------------------------------------
@@ -182,8 +181,6 @@ Generate ONLY the Cypher query. No explanation, no markdown formatting.
 
 Cypher:""",
 )
-
-
 
 
 # ---------------------------------------------------------------------------

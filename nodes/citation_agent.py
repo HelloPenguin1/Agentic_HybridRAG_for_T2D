@@ -34,7 +34,10 @@ ID_LIST = re.compile(r"[VGW]\d+(?:\s*[,;]\s*[VGW]\d+)*")
 TAG = re.compile(r"[ \t]*\[\s*([VGW]\d+(?:\s*[,;]\s*[VGW]\d+)*)\s*\]")
 
 # Removes an existing References section to prevent duplication.
-REFS = re.compile(r"^[ \t]*#{0,6}[ \t]*\**[ \t]*References\b.*\Z", re.IGNORECASE | re.MULTILINE | re.DOTALL)
+REFS = re.compile(
+    r"^[ \t]*#{0,6}[ \t]*\**[ \t]*References\b.*\Z",
+    re.IGNORECASE | re.MULTILINE | re.DOTALL,
+)
 
 
 # ------------------------------------------------------------

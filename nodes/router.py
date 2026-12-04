@@ -1,7 +1,7 @@
+from config.prompts2 import router_prompt
 from config.settings import (
     router_llm,
 )  # already configured with structured output in settings
-from config.prompts2 import router_prompt
 
 
 def Router(state):
@@ -24,4 +24,3 @@ def route_decision(state):
         return "vector_retriever"
     elif choice == "both":
         return ["graph_retriever", "vector_retriever"]
- 

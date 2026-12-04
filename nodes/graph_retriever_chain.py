@@ -1,19 +1,18 @@
-
 import os
-from dotenv import load_dotenv
-from langchain_neo4j import Neo4jGraph, GraphCypherQAChain
 
-from config.settings import translator_llm, qa_llm
+from dotenv import load_dotenv
+from langchain_neo4j import GraphCypherQAChain, Neo4jGraph
+
 from config.prompts2 import (
     cypher_chain_generation_prompt,
     cypher_chain_qa_prompt,
 )
+from config.settings import qa_llm, translator_llm
 
 load_dotenv()
 
 
 class GraphRetrieverChain:
-
     def __init__(self):
         # -------------------------------------------------
         # 1. Neo4j connection configuration
@@ -119,7 +118,6 @@ class GraphRetrieverChain:
 # 4. Independent testing
 # ---------------------------------------------------------
 if __name__ == "__main__":
-
     print("Testing GraphRetrieverChain... (Press Ctrl+C to exit)")
 
     try:
@@ -133,9 +131,7 @@ if __name__ == "__main__":
         while True:
             question = input("\nEnter your question: ")
 
-            result = retriever.graph_retriever_node(
-                {"question": question}
-            )
+            result = retriever.graph_retriever_node({"question": question})
 
             print("\nGenerated Cypher:")
             print(result["generated_cypher"])

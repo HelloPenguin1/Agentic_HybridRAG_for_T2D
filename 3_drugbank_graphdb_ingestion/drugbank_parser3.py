@@ -1,7 +1,7 @@
-import xml.etree.ElementTree as ET
 import json
 import os
-from typing import Dict, List
+import xml.etree.ElementTree as ET
+
 from tqdm import tqdm
 
 
@@ -20,7 +20,7 @@ class DrugBankDiabetesParser:
                 return True
         return False
 
-    def extract_drug_node(self, drug_elem) -> Dict:
+    def extract_drug_node(self, drug_elem) -> dict:
         """Extract the core Medication Node, flattening messy dosages for the LLM."""
         primary_id = ""
         for db_id in drug_elem.findall("db:drugbank-id", self.NS):
@@ -91,7 +91,7 @@ class DrugBankDiabetesParser:
             "food_interactions": food_interactions,
         }
 
-    def extract_targets(self, drug_elem) -> List[Dict]:
+    def extract_targets(self, drug_elem) -> list[dict]:
         """Extract Biological Targets for cross-referencing mechanisms."""
         targets = []
         for target in drug_elem.findall(".//db:targets/db:target", self.NS):
@@ -103,7 +103,7 @@ class DrugBankDiabetesParser:
                 targets.append({"target_name": name, "pharmacological_action": action})
         return targets
 
-    def extract_products(self, drug_elem) -> List[Dict]:
+    def extract_products(self, drug_elem) -> list[dict]:
         """Extract Real-world Products (brand names on the floor)."""
         products = []
         for product in drug_elem.findall(".//db:products/db:product", self.NS):
@@ -122,7 +122,7 @@ class DrugBankDiabetesParser:
             )
         return products
 
-    def extract_drug_interactions(self, drug_elem) -> List[Dict]:
+    def extract_drug_interactions(self, drug_elem) -> list[dict]:
         """Extract Drug-Drug Interactions to build safety edges."""
         drug_interactions = []
         for interaction in drug_elem.findall(
@@ -143,7 +143,7 @@ class DrugBankDiabetesParser:
             )
         return drug_interactions
 
-    def parse_database(self) -> List[Dict]:
+    def parse_database(self) -> list[dict]:
         """Single-pass parsing with toxicity filter."""
         print(f"Parsing DrugBank XML from: {self.xml_path}")
         context = ET.iterparse(self.xml_path, events=("end",))

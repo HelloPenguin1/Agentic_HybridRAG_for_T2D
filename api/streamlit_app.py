@@ -1,8 +1,8 @@
-import streamlit as st
-import requests
-from typing import Generator
 import json
+
+import requests
 import sseclient  # For Server-Sent Events
+import streamlit as st
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 # CONFIGURATION
@@ -66,7 +66,7 @@ def query_api(question: str) -> dict:
             "message": "Request timed out. The query is taking too long to process.",
         }
     except requests.exceptions.RequestException as e:
-        return {"error": True, "message": f"Connection error: {str(e)}"}
+        return {"error": True, "message": f"Connection error: {e!s}"}
 
 
 def query_api_stream(question: str):
@@ -94,7 +94,7 @@ def query_api_stream(question: str):
             yield {"type": "error", "message": f"API Error: {response.status_code}"}
 
     except Exception as e:
-        yield {"type": "error", "message": f"Streaming error: {str(e)}"}
+        yield {"type": "error", "message": f"Streaming error: {e!s}"}
 
 
 def format_citation(citation: dict) -> str:

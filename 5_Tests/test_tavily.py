@@ -4,6 +4,7 @@ Test script for Tavily web search integration with LangChain
 """
 
 import os
+
 from langchain_community.tools.tavily_search import TavilySearchResults
 
 
@@ -47,7 +48,7 @@ def test_tavily_search():
         # Execute search
         results = web_search_tool.invoke({"query": test_query})
 
-        print(f"✓ Search completed successfully")
+        print("✓ Search completed successfully")
         print(f"  Results type: {type(results)}")
         print(
             f"  Number of results: {len(results) if isinstance(results, list) else 'N/A'}"
@@ -79,7 +80,7 @@ def test_tavily_search():
         return True
 
     except Exception as e:
-        print(f"\n❌ TEST FAILED: Search execution error")
+        print("\n❌ TEST FAILED: Search execution error")
         print(f"  Error type: {type(e).__name__}")
         print(f"  Error message: {e}")
         return False

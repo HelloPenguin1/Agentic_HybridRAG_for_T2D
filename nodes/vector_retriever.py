@@ -1,25 +1,24 @@
 import json
+
 import nltk
-from nltk.tokenize import word_tokenize
+from langchain_classic.retrievers import EnsembleRetriever
+from langchain_community.retrievers import BM25Retriever
 from langchain_core.documents import Document
 from langchain_qdrant import QdrantVectorStore
-from langchain_community.retrievers import BM25Retriever
-from langchain_classic.retrievers import EnsembleRetriever
+from nltk.tokenize import word_tokenize
+
 # from langchain_classic.retrievers.contextual_compression import (
 #     ContextualCompressionRetriever,
 # )
 # from langchain_community.document_compressors import FlashrankRerank
-
-
 from config.settings import (
-    QDRANT_URL,
-    QDRANT_API_KEY,
-    COLLECTION_NAME,
-    EMBEDDINGS,
-    QDRANT_TOPK,
     BM25_TOP,
     CHUNKS_PATH,
-    RETRIEVER_TOP_K
+    COLLECTION_NAME,
+    EMBEDDINGS,
+    QDRANT_API_KEY,
+    QDRANT_TOPK,
+    QDRANT_URL,
 )
 
 nltk.download("punkt", quiet=True)
@@ -63,7 +62,6 @@ class VectorRetriever:
             retrievers=[self.qdrant_retriever, self.bm25_retriever],
             weights=[0.7, 0.3],
         )
-  
 
     def vector_retriever_node(self, state):
         """LangGraph node: retrieves documents for the given question via RRF."""

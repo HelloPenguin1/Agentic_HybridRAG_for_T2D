@@ -1,14 +1,14 @@
-import os
 import json
+import os
 from pathlib import Path
-from typing import List
+
 from dotenv import load_dotenv
-from llama_parse import LlamaParse
+from langchain_core.documents import Document
 from langchain_text_splitters import (
     MarkdownHeaderTextSplitter,
     RecursiveCharacterTextSplitter,
 )
-from langchain_core.documents import Document
+from llama_parse import LlamaParse
 
 # Load environment variables
 load_dotenv()
@@ -78,7 +78,7 @@ class MedicalDataLoader:
             separators=["\n\n", "\n", ".", " "],
         )
 
-    def process_pdf(self, pdf_path: Path) -> List[Document]:
+    def process_pdf(self, pdf_path: Path) -> list[Document]:
         """
         Process a single PDF through the 3-phase pipeline.
 
@@ -91,7 +91,7 @@ class MedicalDataLoader:
         print(f"Processing: {pdf_path.name}")
 
         # Phase 1: Extract with LlamaParse
-        print(f"  → Phase 1: Parsing with layout agent...")
+        print("  → Phase 1: Parsing with layout agent...")
         llama_docs = self.parser.load_data(str(pdf_path))
 
         all_final_chunks = []
@@ -117,7 +117,7 @@ class MedicalDataLoader:
         print(f"  → Created {len(all_final_chunks)} traceable chunks")
         return all_final_chunks
 
-    def save_chunks(self, chunks: List[Document], pdf_name: str):
+    def save_chunks(self, chunks: list[Document], pdf_name: str):
         """
         Save chunks to disk as JSON.
 
@@ -167,12 +167,12 @@ class MedicalDataLoader:
                 continue
 
         print("=" * 60)
-        print(f"Processing complete!")
+        print("Processing complete!")
         print(f"  ✓ Success: {success_count}/{len(pdf_files)}")
         print(f"  ✗ Errors: {error_count}/{len(pdf_files)}")
         print(f"Chunks saved to: {self.output_dir}")
 
-    def load_chunks_from_disk(self, chunk_file: str) -> List[Document]:
+    def load_chunks_from_disk(self, chunk_file: str) -> list[Document]:
         """
         Load previously saved chunks from disk.
 
@@ -192,7 +192,7 @@ class MedicalDataLoader:
 
         return documents
 
-    def get_chunk_stats(self, chunks: List[Document]) -> dict:
+    def get_chunk_stats(self, chunks: list[Document]) -> dict:
         """
         Get statistics about the chunks for quality assessment.
 

@@ -1,4 +1,3 @@
-
 """
 Run LangSmith evaluations with controlled request pacing.
 
@@ -9,17 +8,15 @@ Examples:
 """
 
 import argparse
-import subprocess   
+import subprocess
 import time
 from functools import wraps
 
-from langsmith import evaluate
-
 from arms import ARMS, make_target
 from evaluators import EVALUATORS
+from langsmith import evaluate
 
 DATASET = "Combined_Dataset"
-
 
 
 def add_inter_run_delay(target, delay_seconds=30):
@@ -66,7 +63,6 @@ sha = subprocess.run(
 
 
 for i, arm in enumerate(a.arms):
-
     print(f"\nRunning: {arm} ({i + 1}/{len(a.arms)})")
 
     target = add_inter_run_delay(
