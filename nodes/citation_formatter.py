@@ -91,7 +91,7 @@ def normalize_citation_tokens(text: str) -> str:
 # ------------------------------------------------------------
 
 
-def citation_agent(state):
+def citation_formatter(state):
 
     # Original evidence index created by build_evidence().
     # No retrieval is performed here.

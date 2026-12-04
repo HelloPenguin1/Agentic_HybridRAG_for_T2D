@@ -15,7 +15,7 @@ load_dotenv()
 import time
 
 from core.state import GraphState
-from nodes.citation_agent import citation_agent
+from nodes.citation_formatter import citation_formatter
 from nodes.fallback_to_vector import fallback_to_vector
 from nodes.graph_retriever_chain import GraphRetrieverChain
 from nodes.hallucinaton_checker import hallucination_decision, hallucination_grader
@@ -56,7 +56,7 @@ def build(route="adaptive", fallback=False, checker=False, web=False):
     g.add_node("graph_retriever", gr.graph_retriever_node)
     g.add_node("vector_retriever", vr.vector_retriever_node)
     g.add_node("synthesizer", synthesizer)
-    g.add_node("citation_agent", citation_agent)
+    g.add_node("citation_agent", citation_formatter)
 
     sink, targets = "synthesizer", dict(TARGETS)
     if web:  # evidence gate + Tavily, exactly as in final_workflow.py

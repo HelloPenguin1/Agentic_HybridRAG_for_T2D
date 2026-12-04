@@ -1,7 +1,7 @@
 from langgraph.graph import END, START, StateGraph
 
 from core.state import GraphState
-from nodes.citation_agent import citation_agent
+from nodes.citation_agent import citation_formatter
 from nodes.fallback_to_vector import fallback_to_vector
 from nodes.graph_retriever_chain import GraphRetrieverChain
 from nodes.router import Router, route_decision
@@ -19,7 +19,7 @@ graph.add_node("router", Router)
 graph.add_node("graph_retriever", graph_retriever_chain.graph_retriever_node)
 graph.add_node("vector_retriever", vector_retriever.vector_retriever_node)
 graph.add_node("synthesizer", synthesizer)
-graph.add_node("citation_agent", citation_agent)
+graph.add_node("citation_agent", citation_formatter)
 
 # Edges
 graph.add_edge(START, "router")

@@ -25,17 +25,17 @@ An adaptive retrieval-augmented generation system for Type 2 Diabetes nursing qu
 flowchart TD
     start([START]) --> router[Router]
 
-    router -->|graph| graph[Graph Retriever]
-    router -->|vector| vector[Vector Retriever]
-    router -->|both| graph
-    router -->|both| vector
+    router -->|graph| graph_retriever[Graph Retriever]
+    router -->|vector| vector_retriever[Vector Retriever]
+    router -->|both| graph_retriever
+    router -->|both| vector_retriever
 
-    graph -->|records returned| synth[Synthesizer]
-    graph -->|no records: fallback| vector
-    vector --> synth
+    graph_retriever -->|records returned| synth[Synthesizer]
+    graph_retriever -->|no records: fallback| vector_retriever
+    vector_retriever --> synth
 
     synth --> grader[Hallucination Grader]
-    grader -->|faithful| citations[Citation Agent]
+    grader -->|faithful| citations[Citation Formatter]
     grader -->|hallucinated| refiner[Refiner]
     refiner --> citations
     citations --> finish([END])
@@ -53,7 +53,7 @@ The router returns `graph`, `vector`, or `both`. Graph retrieval produces a Cyph
 | Synthesizer | `nodes/synthesizer.py` | Builds ID-tagged evidence from the retrieved documents and graph records, then generates the answer. |
 | Hallucination Grader | `nodes/hallucinaton_checker.py` | Grades whether the draft is grounded in the retrieved evidence and stores diagnostic feedback. |
 | Refiner | `nodes/refiner_node.py` | Rewrites an ungrounded draft using the grader feedback and the same evidence set. |
-| Citation Agent | `nodes/citation_agent.py` | Deterministically resolves inline evidence IDs, assigns numbered references, and produces structured citation metadata. |
+| Citation Formatter | `nodes/citation_agent.py` | Deterministically resolves inline evidence IDs, assigns numbered references, and produces structured citation metadata. |
 
 ## Data Ingestion Pipeline
 

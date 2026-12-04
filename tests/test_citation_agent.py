@@ -1,6 +1,6 @@
 import pytest
 
-from nodes.citation_agent import citation_agent
+from nodes.citation_formatter import citation_formatter
 
 
 @pytest.fixture
@@ -40,7 +40,7 @@ def evidence():
 )
 def test_citation_format_variations(token, evidence):
 
-    result = citation_agent(
+    result = citation_formatter(
         {"final_answer": f"Claim supported by evidence {token}.", "evidence": evidence}
     )
 
@@ -51,7 +51,7 @@ def test_citation_format_variations(token, evidence):
 
 def test_multiple_sources(evidence):
 
-    result = citation_agent(
+    result = citation_formatter(
         {
             "final_answer": "First claim [G1]. Second claim 【V4】. Third claim [W1].",
             "evidence": evidence,
@@ -67,7 +67,7 @@ def test_multiple_sources(evidence):
 
 def test_repeated_citation_reuses_number(evidence):
 
-    result = citation_agent(
+    result = citation_formatter(
         {"final_answer": "First claim [G1]. Second claim 【G1】.", "evidence": evidence}
     )
 
@@ -88,7 +88,7 @@ def test_repeated_citation_reuses_number(evidence):
 
 def test_unknown_evidence_id_is_dropped(evidence):
 
-    result = citation_agent({"final_answer": "Claim [G99].", "evidence": evidence})
+    result = citation_formatter({"final_answer": "Claim [G99].", "evidence": evidence})
 
     assert result["citations"] == []
     assert "G99" not in result["final_answer"]
@@ -96,7 +96,7 @@ def test_unknown_evidence_id_is_dropped(evidence):
 
 def test_native_token_is_removed(evidence):
 
-    result = citation_agent(
+    result = citation_formatter(
         {"final_answer": "Claim 【native_token】 [G1].", "evidence": evidence}
     )
 
@@ -106,7 +106,7 @@ def test_native_token_is_removed(evidence):
 
 def test_existing_references_section_is_replaced(evidence):
 
-    result = citation_agent(
+    result = citation_formatter(
         {
             "final_answer": (
                 "Claim [G1].\n\n### References\n(old) Incorrect reference"

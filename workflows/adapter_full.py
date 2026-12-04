@@ -3,7 +3,7 @@
 from langgraph.graph import END, START, StateGraph
 
 from core.state import GraphState
-from nodes.citation_agent import citation_agent
+from nodes.citation_formatter import citation_formatter
 from nodes.fallback_to_vector import fallback_to_vector
 from nodes.graph_retriever_chain import GraphRetrieverChain
 from nodes.hallucinaton_checker import hallucination_decision, hallucination_grader
@@ -23,7 +23,7 @@ graph.add_node("vector_retriever", vector_retriever.vector_retriever_node)
 graph.add_node("synthesizer", synthesizer)
 graph.add_node("hallucination_grader", hallucination_grader)
 graph.add_node("refiner", refiner_node)
-graph.add_node("citation_agent", citation_agent)
+graph.add_node("citation_agent", citation_formatter)
 
 graph.add_edge(START, "router")
 graph.add_conditional_edges(
