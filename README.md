@@ -1,3 +1,5 @@
+Soham Datta
+
 # Agentic GraphRAG for Type 2 Diabetes Nursing Management
 
 A hybrid Retrieval-Augmented Generation (RAG) system that combines a structured pharmaceutical knowledge graph with a dense clinical document vector store, orchestrated by an agentic LangGraph pipeline, to support Type 2 Diabetes (T2D) clinical decision-making for nursing workflows.
