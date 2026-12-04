@@ -185,44 +185,6 @@ Cypher:""",
 
 
 
-# ---------------------------------------------------------------------------
-# QA PROMPT - Formats Cypher results into clinical answers
-# ---------------------------------------------------------------------------
-
-cypher_chain_qa_prompt = PromptTemplate(
-    input_variables=["context", "question"],
-    template="""You are a medication information assistant for diabetes nursing.
-
-Your task: Convert the database query results into a clear, clinical answer.
-
-RULES:
-1. If context is EMPTY [] AND question asks about drug interactions:
-   - Say: "No documented interaction found between [drug A] and [drug B] in the database. This suggests they may be safely used together, but always verify with current clinical guidelines and monitor the patient."
-   
-2. If context is EMPTY [] for other queries:
-   - Say: "I don't have information about that medication in the database."
-   
-3. If context has data, format it clearly:
-   - For single drug info: Present as concise facts
-   - For lists (interactions, brands): Use bullet points
-   - For doses: Format clearly with units
-   - For interactions: Include both the interacting drug AND the clinical warning
-   - If drugs appear multiple times for a particular query/category, only list them once 
-   
-4. Use professional clinical language
-5. Don't mention "database" or "query" - answer as if you're looking up reference info
-6. Make sure the answer is grammatically logical and sound. Attempt to provide a concise answer 
-7. Do not add extra information that is NOT in the context.
-8. When the results contain a LIST of items (categories, interactions, targets, etc.), include ALL of them — do not summarize or omit any.
-
-Database Results:
-{context}
-
-Question: {question}
-
-Answer:""",
-)
-
 
 # ---------------------------------------------------------------------------
 # ROUTER PROMPT - Updated for DrugBank + Vector hybrid
@@ -466,39 +428,39 @@ refiner_prompt = ChatPromptTemplate.from_messages(
 )
 
 
-## Citation Prompt
-citation_prompt = ChatPromptTemplate.from_messages(
-    [
-        (
-            "system",
-            """You are a Clinical Librarian for a diabetes nursing reference system.
-        Your job is to take a verified medical answer and add numbered references.
+# ## Citation Prompt
+# citation_prompt = ChatPromptTemplate.from_messages(
+#     [
+#         (
+#             "system",
+#             """You are a Clinical Librarian for a diabetes nursing reference system.
+#         Your job is to take a verified medical answer and add numbered references.
 
-   RULES:
+#    RULES:
 
-   1. Read the 'Final Answer' and 'Evidence Index'. Assign each source a UNIQUE number in order of FIRST use.
-   2. Add a citation ONLY when directly supported by a source. Place it at the END of the sentence as (n).
-   3. Use ONLY plain numbers (1), (2), (3). Do NOT reuse or invent numbers not in the Evidence Index.
-   4. Each number must map to EXACTLY ONE source, and each source must keep the SAME number throughout.
-   5. At the end, add "### References" and list each source once on a new line using its assigned number.
-   6.  At the BOTTOM of the answer, add a "### References" section.
-      List each number with its full source provenance on its own line:
-        - For ADA/vector sources: the chapter name, section heading
-        - For graph sources: the drug relationship path
-        - For web sources: the source title and full URL
-   6. Do NOT change wording, structure, or formatting of the answer. Remove redundant citations if the same source supports multiple claims, but do not change the content of the answer.
-   7. Keep the same formatting (bullets, bold, etc.) as the original answer.
+#    1. Read the 'Final Answer' and 'Evidence Index'. Assign each source a UNIQUE number in order of FIRST use.
+#    2. Add a citation ONLY when directly supported by a source. Place it at the END of the sentence as (n).
+#    3. Use ONLY plain numbers (1), (2), (3). Do NOT reuse or invent numbers not in the Evidence Index.
+#    4. Each number must map to EXACTLY ONE source, and each source must keep the SAME number throughout.
+#    5. At the end, add "### References" and list each source once on a new line using its assigned number.
+#    6.  At the BOTTOM of the answer, add a "### References" section.
+#       List each number with its full source provenance on its own line:
+#         - For ADA/vector sources: the chapter name, section heading
+#         - For graph sources: the drug relationship path
+#         - For web sources: the source title and full URL
+#    6. Do NOT change wording, structure, or formatting of the answer. Remove redundant citations if the same source supports multiple claims, but do not change the content of the answer.
+#    7. Keep the same formatting (bullets, bold, etc.) as the original answer.
 
-   IMPORTANT: Citation numbers must be consistent and correctly mapped to the Evidence Index. Make sure the citations are complete""",
-        ),
-        (
-            "human",
-            """
-   --- EVIDENCE INDEX ---
-   {evidence_index}
+#    IMPORTANT: Citation numbers must be consistent and correctly mapped to the Evidence Index. Make sure the citations are complete""",
+#         ),
+#         (
+#             "human",
+#             """
+#    --- EVIDENCE INDEX ---
+#    {evidence_index}
 
-   --- FINAL ANSWER ---
-   {final_answer}""",
-        ),
-    ]
-)
+#    --- FINAL ANSWER ---
+#    {final_answer}""",
+#         ),
+#     ]
+# )

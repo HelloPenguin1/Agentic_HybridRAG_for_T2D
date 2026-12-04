@@ -27,7 +27,7 @@ class MedicalDataLoader:
         pdf_dir: str,
         output_dir: str,
         chunk_size: int = 1000,
-        chunk_overlap: int = 100,
+        chunk_overlap: int = 200,
     ):
         """
         Initialize the Medical Data Loader.
