@@ -14,7 +14,7 @@ from pydantic import BaseModel, Field
 # Add parent directory to path to import workflow
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-from workflows.final_workflow import workflow
+from workflows.adapter_full import workflow
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 # MODELS
@@ -34,14 +34,13 @@ class QueryRequest(BaseModel):
 
 class Citation(BaseModel):
     id: str
-    source_type: str  # "vector", "graph", or "web"
+    source_type: str  # "vector" or "graph"
     label: str
 
 
 class QueryMetadata(BaseModel):
     router_choice: str
     router_reasoning: str
-    web_search_used: bool
     hallucination_score: str | None
     agents_executed: list[str]
 
@@ -96,13 +95,9 @@ async def query(request: QueryRequest):
     """
     Main endpoint: Submit a nursing question and receive an evidence-based answer.
 
-    The workflow:
-    1. Router decides retrieval strategy (graph/vector/both/real_time)
-    2. Retrieves evidence from Neo4j KG, Qdrant vector DB, and/or web
-    3. Evidence gate checks if local knowledge is sufficient
-    4. Synthesizes coherent answer with citations
-    5. Grades for hallucinations and refines if needed
-    6. Adds numbered citations for traceability
+    The adapter_full workflow routes to graph, vector, or combined retrieval;
+    synthesizes an answer; checks grounding; optionally refines it; and renders
+    citations.
     """
     try:
         # Invoke LangGraph workflow
@@ -122,7 +117,6 @@ async def query(request: QueryRequest):
             metadata=QueryMetadata(
                 router_choice=result.get("router_choice", "unknown"),
                 router_reasoning=result.get("router_reasoning", ""),
-                web_search_used=result.get("web_search_used", False),
                 hallucination_score=result.get("hallucination_score"),
                 agents_executed=agents_executed,
             ),
@@ -154,23 +148,15 @@ def _extract_executed_agents(result: dict[str, Any]) -> list[str]:
 
     choice = result.get("router_choice", "")
 
-    # Add retrievers based on router choice
+    # Add retrievers based on adapter_full routing and graph fallback.
     if choice == "graph":
         agents.append("graph_retriever")
+        if not result.get("graph_raw_cntx"):
+            agents.append("vector_retriever")
     elif choice == "vector":
         agents.append("vector_retriever")
     elif choice == "both":
         agents.extend(["graph_retriever", "vector_retriever"])
-    elif choice == "real_time":
-        agents.append("web_search")
-
-    # Evidence gate always runs (unless real_time path)
-    if choice != "real_time":
-        agents.append("evidence_gate")
-
-        # If web search was triggered by evidence gate
-        if result.get("web_search_used"):
-            agents.append("web_search")
 
     # Synthesis pipeline always runs
     agents.extend(["synthesizer", "hallucination_grader"])

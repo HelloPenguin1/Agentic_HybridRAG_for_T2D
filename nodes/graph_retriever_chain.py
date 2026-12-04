@@ -5,7 +5,7 @@ from langchain_neo4j import GraphCypherQAChain, Neo4jGraph
 
 from config.prompts2 import (
     cypher_chain_generation_prompt,
-    cypher_chain_qa_prompt,
+    #cypher_chain_qa_prompt,
 )
 from config.settings import qa_llm, translator_llm
 
@@ -54,7 +54,7 @@ class GraphRetrieverChain:
             cypher_llm=translator_llm,
             qa_llm=qa_llm,
             cypher_prompt=cypher_chain_generation_prompt,
-            qa_prompt=cypher_chain_qa_prompt,
+            #qa_prompt=cypher_chain_qa_prompt,
             verbose=True,
             allow_dangerous_requests=True,
             return_intermediate_steps=True,
